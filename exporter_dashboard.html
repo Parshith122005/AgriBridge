@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriBridge - Exporter Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap"
+    rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['DM Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              600: '#2563eb', // Exporter Primary Blue
+              800: '#1e40af',
+              900: '#0f172a', // Navy/Charcoal Sidebar
+            },
+          },
+          borderRadius: {
+            'card': '20px',
+          },
+          boxShadow: {
+            'premium': '0 4px 24px rgba(0,0,0,.07), 0 1px 4px rgba(0,0,0,.04)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Supabase (Included for consistency) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body class="bg-brand-50 text-slate-700 font-sans antialiased flex h-screen overflow-hidden">
+
+  <!-- Sidebar Navigation (Exporter Theme) -->
+  <aside class="w-64 bg-brand-900 flex flex-col justify-between hidden md:flex flex-shrink-0 shadow-xl">
+    <div>
+      <div class="h-20 flex items-center px-6 border-b border-white/5">
+        <span class="text-2xl font-serif font-bold text-white tracking-tight">🌿 AgriBridge</span>
+      </div>
+      <nav class="p-4 space-y-2">
+        <a href="#" id="nav-dashboard" onclick="setView('dashboard')"
+          class="flex items-center px-4 py-3 text-sm font-medium rounded-xl bg-brand-600 text-white shadow-lg shadow-blue-600/20 nav-link active-link">
+          <svg class="mr-3 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          Dashboard
+        </a>
+        <a href="#" id="nav-sourcing" onclick="setView('sourcing')"
+          class="flex items-center px-4 py-3 text-sm font-medium rounded-xl text-white/70 hover:bg-white/5 hover:text-white transition-all duration-200 nav-link">
+          <svg class="mr-3 h-5 w-5 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          Sourcing Feed
+        </a>
+        <a href="#" id="nav-orders" onclick="setView('orders')"
+          class="flex items-center px-4 py-3 text-sm font-medium rounded-xl text-white/70 hover:bg-white/5 hover:text-white transition-all duration-200 nav-link">
+          <svg class="mr-3 h-5 w-5 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          My Orders
+        </a>
+        <a href="#" id="nav-profile" onclick="setView('profile')"
+          class="flex items-center px-4 py-3 text-sm font-medium rounded-xl text-white/70 hover:bg-white/5 hover:text-white transition-all duration-200 nav-link">
+          <svg class="mr-3 h-5 w-5 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          Profile
+        </a>
+      </nav>
+    </div>
+    <div class="p-6 border-t border-white/5">
+      <button onclick="logout()"
+        class="flex items-center w-full px-4 py-3 text-sm font-medium rounded-xl text-white/60 hover:text-white transition-colors duration-200">
+        <svg class="mr-3 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col overflow-y-auto">
+
+    <!-- Top Header (Exporter Style) -->
+    <header
+      class="bg-white border-b border-brand-100 w-full px-10 py-6 flex items-center justify-between sticky top-0 z-10">
+      <div>
+        <h1 id="viewTitle" class="text-3xl font-serif font-bold text-brand-900 tracking-tight">Exporter Dashboard</h1>
+      </div>
+      <div class="flex items-center gap-6">
+        <div class="flex flex-col items-end">
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-2">Buying Entity</span>
+          <span class="text-sm font-bold text-brand-900">Indo-Global Agri Traders</span>
+        </div>
+        <span
+          class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand-600 border border-blue-600/10">
+          <span class="mr-2 h-2 w-2 rounded-full bg-brand-600 animate-pulse"></span>
+          Live Market
+        </span>
+      </div>
+    </header>
+
+    <!-- Exporter Dashboard (Command Center) View -->
+    <div id="dashboardView" class="max-w-7xl w-full mx-auto px-10 py-10 space-y-10">
+
+      <!-- Procurement Overview -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="bg-white rounded-card shadow-premium border border-slate-100 p-8">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Active Requirements</p>
+          <div class="flex items-end justify-between">
+            <h4 id="statActiveReq" class="text-4xl font-serif font-bold text-brand-900 leading-none">0</h4>
+            <span class="text-xs font-bold text-slate-400">Contracts</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-card shadow-premium border border-slate-100 p-8">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Pledges Received</p>
+          <div class="flex items-end justify-between">
+            <h4 id="statPledges" class="text-4xl font-serif font-bold text-brand-900 leading-none">0.0</h4>
+            <span class="text-xs font-bold text-slate-400">Tons Total</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-card shadow-premium border border-slate-100 p-8">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Procurement Budget</p>
+          <div class="flex items-end justify-between">
+            <h4 id="statBudget" class="text-4xl font-serif font-bold text-brand-900 leading-none">₹0</h4>
+            <span class="text-xs font-bold text-slate-400">Allocated</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Post Requirement CTA -->
+      <section
+        class="bg-brand-900 rounded-[32px] p-10 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden shadow-2xl">
+        <div class="relative z-10 space-y-2">
+          <h3 class="text-4xl font-serif font-bold text-white tracking-tight">Post a Requirement</h3>
+          <p class="text-brand-100/70 text-lg">Tell Indian farmers what you need for your next export contract.</p>
+        </div>
+        <button onclick="postRequirementCall()"
+          class="relative z-10 bg-brand-600 text-white px-10 py-5 rounded-2xl font-bold shadow-xl shadow-blue-600/30 hover:bg-blue-500 transition-all hover:scale-[1.02]">
+          Create New Sourcing Call
+        </button>
+        <!-- Decorative bg -->
+        <div class="absolute -right-20 -top-20 w-80 h-80 bg-brand-600/10 rounded-full blur-3xl"></div>
+      </section>
+
+      <!-- Active Requirements List -->
+      <section class="space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-3xl font-serif font-bold text-brand-900">My Active Requirements</h2>
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Ongoing Procurement</span>
+        </div>
+
+        <div id="requirementsList" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Dynamically injected -->
+        </div>
+
+        <!-- Empty State Placeholder -->
+        <div id="noRequirements"
+          class="bg-white border-2 border-dashed border-slate-200 rounded-[32px] py-20 text-center hidden">
+          <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">📄
+          </div>
+          <h3 class="text-xl font-serif font-bold text-brand-900 mb-2">No requirements posted yet</h3>
+          <p class="text-slate-500 mb-8 max-w-xs mx-auto text-sm">Post your first sourcing call to start receiving
+            harvest pledges from verified producers.</p>
+          <button onclick="postRequirementCall()"
+            class="text-brand-600 font-bold text-xs uppercase tracking-widest border-b-2 border-blue-600/20 hover:border-blue-600 transition-all">
+            Start Your First Call →
+          </button>
+        </div>
+      </section>
+
+      <!-- Fulfillment Readiness Bar -->
+      <section class="pt-10 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-4">
+          <h4 class="text-sm font-bold text-brand-900 uppercase tracking-widest">Total Export Readiness</h4>
+          <span id="readinessPercent" class="text-sm font-bold text-brand-600">0% Fulfilled</span>
+        </div>
+        <div class="h-4 w-full bg-slate-100 rounded-full overflow-hidden shadow-inner">
+          <div id="readinessBar" class="h-full bg-brand-600 transition-all duration-1000 ease-out" style="width: 0%">
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Sourcing Feed View -->
+    <div id="sourcingView" class="max-w-7xl w-full mx-auto px-10 py-10 space-y-10 hidden">
+
+      <!-- Strategy & Filter Header -->
+      <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <div class="space-y-1">
+          <span class="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-2 block">Available
+            Inventory</span>
+          <h2 class="text-5xl font-serif font-bold text-brand-900 tracking-tight">Verified <span
+              class="text-brand-600 underline decoration-blue-600/20 underline-offset-8">Live Supply</span></h2>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="bg-white p-2 rounded-2xl shadow-premium border border-slate-200 flex flex-col md:flex-row md:items-center gap-2">
+        <!-- Free-text crop search -->
+          <input
+            type="text"
+            id="filterSearchInput"
+            placeholder="Search crops..."
+            class="text-xs font-bold text-brand-900 bg-transparent border-0 focus:outline-none placeholder:text-slate-400 px-4 py-2"
+            style="min-width:160px;"
+          />
+
+          <div class="hidden md:block w-px h-8 bg-slate-100"></div>
+
+          <!-- Crop Type Searchable Dropdown -->
+          <div class="px-4 py-2 relative flex-1 min-w-[200px]" id="filterCropWrap">
+            <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Crop Type</label>
+            <input type="hidden" id="filterCropValue" value="All Crops" />
+            <div class="relative">
+              <input type="text" id="filterCropSearch" placeholder="All Crops" autocomplete="off"
+                class="w-full text-xs font-bold text-brand-900 bg-transparent focus:outline-none placeholder:text-brand-900 cursor-pointer pr-6" />
+              <span id="filterCropChevron" class="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer transition-transform duration-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </span>
+            </div>
+            <!-- Dropdown results -->
+            <ul id="filterCropDropdown" class="absolute z-50 left-0 top-[100%] mt-2 w-64 bg-white border border-slate-100 rounded-xl shadow-xl overflow-hidden hidden" style="max-height:260px;overflow-y:auto;"></ul>
+          </div>
+          
+          <div class="hidden md:block w-px h-8 bg-slate-100" style="display:none"></div>
+          
+          <!-- Region Searchable Dropdown -->
+          <div class="px-4 py-2 relative flex-1 min-w-[200px]" id="filterRegionWrap" style="display:none">
+            <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Region</label>
+            <input type="hidden" id="filterRegionValue" value="All Regions" />
+            <div class="relative">
+              <input type="text" id="filterRegionSearch" placeholder="All Regions" autocomplete="off"
+                class="w-full text-xs font-bold text-brand-900 bg-transparent focus:outline-none placeholder:text-brand-900 cursor-pointer pr-6" />
+              <span id="filterRegionChevron" class="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer transition-transform duration-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </span>
+            </div>
+            <!-- Dropdown results -->
+            <ul id="filterRegionDropdown" class="absolute z-50 left-0 top-[100%] mt-2 w-64 bg-white border border-slate-100 rounded-xl shadow-xl overflow-hidden hidden" style="max-height:260px;overflow-y:auto;"></ul>
+          </div>
+
+          <button onclick="applyFilters()" class="bg-brand-900 text-white w-full md:w-auto px-6 py-3 rounded-xl font-bold text-xs hover:bg-slate-800 transition-all ml-auto">
+            Search
+          </button>
+        </div>
+      </section>
+
+      <!-- Results Grid -->
+      <div id="supplyGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+        <!-- Cards injected via JS -->
+      </div>
+
+    </div>
+
+    <!-- My Orders View -->
+    <div id="myOrdersView" class="max-w-7xl w-full mx-auto px-10 py-10 space-y-10 hidden">
+      <!-- Header -->
+      <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <div class="space-y-1">
+          <span class="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-2 block">Procurement History</span>
+          <h2 class="text-5xl font-serif font-bold text-brand-900 tracking-tight">My <span class="text-brand-600 underline decoration-blue-600/20 underline-offset-8">Orders</span></h2>
+        </div>
+      </section>
+
+      <!-- Results Grid -->
+      <div id="myOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+        <!-- Cards injected via JS -->
+      </div>
+    </div>
+
+    <!-- Profile View -->
+    <div id="profileView" class="max-w-4xl w-full mx-auto px-10 py-10 space-y-10 hidden">
+      <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <div class="space-y-1">
+          <span class="text-xs font-bold text-brand-600 uppercase tracking-[0.2em] mb-2 block">Settings</span>
+          <h2 class="text-5xl font-serif font-bold text-brand-900 tracking-tight">My <span class="text-brand-600 underline decoration-blue-600/20 underline-offset-8">Profile</span></h2>
+        </div>
+      </section>
+      
+      <section class="bg-white rounded-[32px] p-10 shadow-premium border border-slate-100">
+        <form id="profileForm" onsubmit="saveProfile(event)" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="profileFields">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Company Name</label>
+              <input type="text" id="profCompany" value="Indo-Global Agri Traders" readonly class="w-full bg-slate-50 border border-slate-200 text-brand-900 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-600 focus:bg-white transition-colors read-only:bg-slate-100 read-only:focus:border-slate-200 read-only:text-slate-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Contact Person</label>
+              <input type="text" id="profContact" value="Rajesh Sharma" readonly class="w-full bg-slate-50 border border-slate-200 text-brand-900 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-600 focus:bg-white transition-colors read-only:bg-slate-100 read-only:focus:border-slate-200 read-only:text-slate-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Email</label>
+              <input type="email" id="profEmail" value="contact@indoglobalagri.com" readonly class="w-full bg-slate-50 border border-slate-200 text-brand-900 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-600 focus:bg-white transition-colors read-only:bg-slate-100 read-only:focus:border-slate-200 read-only:text-slate-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Phone</label>
+              <input type="tel" id="profPhone" value="+91 98765 43210" readonly class="w-full bg-slate-50 border border-slate-200 text-brand-900 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-600 focus:bg-white transition-colors read-only:bg-slate-100 read-only:focus:border-slate-200 read-only:text-slate-500">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Export License Number</label>
+              <input type="text" id="profLicense" value="EXP-IN-2023-8912" readonly class="w-full bg-slate-50 border border-slate-200 text-brand-900 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-600 focus:bg-white transition-colors read-only:bg-slate-100 read-only:focus:border-slate-200 read-only:text-slate-500">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Target Markets</label>
+              <input type="text" id="profMarkets" value="Middle East, Europe, Southeast Asia" readonly class="w-full bg-slate-50 border border-slate-200 text-brand-900 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-600 focus:bg-white transition-colors read-only:bg-slate-100 read-only:focus:border-slate-200 read-only:text-slate-500">
+            </div>
+          </div>
+          <div class="pt-4 flex justify-end gap-4">
+             <button type="button" id="editProfileBtn" onclick="editProfile()" class="bg-brand-100 hover:bg-brand-200 text-brand-600 font-bold py-3 px-8 rounded-xl transition-all active:scale-95">
+                Edit Profile
+             </button>
+             <button type="submit" id="saveProfileBtn" class="bg-brand-600 hover:bg-blue-500 text-white font-bold py-3 px-8 rounded-xl shadow-lg shadow-blue-600/30 transition-all active:scale-95 hidden">
+                Save Changes
+             </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- New Sourcing Call Modal -->
+  <div id="sourcingModal" class="fixed inset-0 bg-brand-900/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-card w-full max-w-lg shadow-2xl p-8 relative animate-panel-in">
+      <button onclick="closeSourcingModal()" class="absolute top-6 right-6 text-slate-400 hover:text-brand-900 transition-colors">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      
+      <h3 class="text-2xl font-serif font-bold text-brand-900 mb-2">New Sourcing Call</h3>
+      <p class="text-slate-500 text-sm mb-6">Specify the crop details to notify available farmers instantly.</p>
+      
+      <form id="sourcingForm" onsubmit="submitSourcingCall(event)" class="space-y-5">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Crop Type</label>
+          <select id="scCrop" required class="w-full bg-slate-50 border border-slate-200 text-brand-900 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-600 focus:bg-white transition-colors">
+            <option value="">Select Crop</option>
+            <option value="Byadagi Chilli (Grade A)">Byadagi Chilli (Grade A)</option>
+            <option value="Lakadong Turmeric">Lakadong Turmeric</option>
+            <option value="Alphonso Mangoes">Alphonso Mangoes</option>
+            <option value="Bird's Eye Chilli">Bird's Eye Chilli</option>
+            <option value="Black Pepper">Black Pepper</option>
+            <option value="Pomegranate">Pomegranate</option>
+            <option value="Arabica Coffee">Arabica Coffee</option>
+            <option value="Basmati Rice">Basmati Rice</option>
+          </select>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Quantity (Tons)</label>
+            <input type="number" id="scQuantity" required step="0.1" min="0.1" placeholder="e.g. 5" class="w-full bg-slate-50 border border-slate-200 text-brand-900 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-600 focus:bg-white transition-colors">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Target Price (₹/kg)</label>
+            <input type="number" id="scPrice" required min="1" placeholder="e.g. 180" class="w-full bg-slate-50 border border-slate-200 text-brand-900 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-600 focus:bg-white transition-colors">
+          </div>
+        </div>
+        
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Expiry Date</label>
+          <input type="date" id="scExpiry" required class="w-full bg-slate-50 border border-slate-200 text-brand-900 text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-600 focus:bg-white transition-colors">
+        </div>
+        
+        <button type="submit" id="scSubmitBtn" class="w-full bg-brand-600 hover:bg-blue-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-600/30 transition-all active:scale-95 mt-4">
+          Broadcast to Farmers
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notification Toast (Hidden by default) -->
+  <div id="toast"
+    class="fixed bottom-10 right-10 bg-brand-900 text-white px-8 py-5 rounded-2xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-4">
+    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-lg">✓</div>
+    <div>
+      <p class="font-bold text-sm">Batch Locked Successfully!</p>
+      <p class="text-[10px] text-white/60 uppercase tracking-widest">Added to My Orders</p>
+    </div>
+  </div>
+
+  <script src="supabase-init.js"></script>
+  <script src="exporter_dashboard.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriBridge – Connecting Farmers with Global Exporters</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600;9..144,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- Landing View Wrapper -->
+  <div id="landing-view">
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a class="nav-logo" href="#hero">
+        <span class="logo-leaf">🌿</span> AgriBridge
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#problem" class="nav-link">Problem</a></li>
+        <li><a href="#solution" class="nav-link">Solution</a></li>
+        <li><a href="#features" class="nav-link">Features</a></li>
+        <li><a href="#why-us" class="nav-link">Why Us</a></li>
+        <li><a href="#testimonials" class="nav-link">Stories</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="#" onclick="openRolePickerModal('login')" class="btn btn-ghost">Log In</a>
+        <a href="#" onclick="openRolePickerModal()" class="btn btn-primary">Sign Up Free</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" id="hero">
+    <div class="hero-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+    <div class="hero-container">
+      <div class="hero-text fade-up">
+        <div class="hero-badge">🌾 Built for Rural India &amp; Beyond</div>
+        <h1 class="hero-headline">
+          Connecting Farmers Directly with <em>Global Exporters</em>
+        </h1>
+        <p class="hero-sub">
+          AgriBridge removes the middlemen. Farmers get better prices for their crops; exporters get verified, high-quality produce — directly, transparently, efficiently.
+        </p>
+        <div class="hero-btns">
+          <!-- SUPABASE: onClick triggers role-picker then Supabase Auth signUp modal -->
+          <a href="#" onclick="openRolePickerModal()" class="btn btn-primary btn-lg">Get Started</a>
+          <a href="#solution" class="btn btn-outline btn-lg">Learn More ↓</a>
+        </div>
+        <div class="hero-trust">
+          <span>🔒 Verified listings</span>
+          <span>📦 500+ crop categories</span>
+          <span>🌍 30+ countries</span>
+        </div>
+      </div>
+      <div class="hero-visual fade-up delay-2">
+        <div class="hero-card-scene">
+          <div class="hero-card farmer-card">
+            <div class="card-avatar farmer-av">👨‍🌾</div>
+            <div class="card-info">
+              <strong>Rajan Kumar</strong>
+              <span>Wheat Farmer · Punjab</span>
+            </div>
+            <div class="card-tag green">Listing Live</div>
+          </div>
+          <div class="bridge-line">
+            <div class="bridge-dots">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="bridge-label">AgriBridge</div>
+          </div>
+          <div class="hero-card exporter-card">
+            <div class="card-avatar exporter-av">🏢</div>
+            <div class="card-info">
+              <strong>GrainEx Ltd.</strong>
+              <span>Exporter · Dubai</span>
+            </div>
+            <div class="card-tag blue">Sourcing Now</div>
+          </div>
+          <div class="deal-badge">
+            <span>✅ Deal Closed</span>
+            <small>+32% vs local price</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">
+      <span>Scroll to explore</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ===================== PROBLEM ===================== -->
+  <section class="section problem-section" id="problem">
+    <div class="container">
+      <div class="section-label fade-up">The Problem</div>
+      <h2 class="section-title fade-up">The broken supply chain hurting farmers &amp; exporters</h2>
+      <p class="section-sub fade-up">Millions of farmers are trapped in inefficient local markets while exporters scramble to find reliable quality produce.</p>
+      <div class="problem-grid">
+        <div class="problem-card fade-up">
+          <div class="problem-icon">📍</div>
+          <h3>Farmers Stuck Locally</h3>
+          <p>Most small farmers can only sell at local mandis, missing out on premium export-market prices entirely.</p>
+        </div>
+        <div class="problem-card fade-up delay-1">
+          <div class="problem-icon">💸</div>
+          <h3>Middlemen Eat Profits</h3>
+          <p>Up to 40% of a farmer's potential earnings are taken by layers of intermediaries before produce reaches the buyer.</p>
+        </div>
+        <div class="problem-card fade-up delay-2">
+          <div class="problem-icon">🔍</div>
+          <h3>Exporters Lack Trust</h3>
+          <p>Exporters struggle to verify quality and reliability of producers, leading to costly sourcing failures.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SOLUTION ===================== -->
+  <section class="section solution-section" id="solution">
+    <div class="container">
+      <div class="section-label fade-up">The Solution</div>
+      <h2 class="section-title fade-up">How AgriBridge works</h2>
+      <p class="section-sub fade-up">A simple 4-step process that creates direct, transparent, profitable connections.</p>
+      <div class="steps-grid">
+        <div class="step-card fade-up">
+          <div class="step-num">01</div>
+          <div class="step-icon">📋</div>
+          <h3>Farmer Lists Crops</h3>
+          <p>Farmers create a verified profile and upload crop details — type, quantity, quality grade, and expected price.</p>
+          <!-- SUPABASE: crop listing stored in 'crop_listings' table -->
+        </div>
+        <div class="step-card fade-up delay-1">
+          <div class="step-num">02</div>
+          <div class="step-icon">🔎</div>
+          <h3>Exporter Searches</h3>
+          <p>Exporters browse real-time listings, filter by crop type, region, quality, and compare prices instantly.</p>
+          <!-- SUPABASE: search queries against 'crop_listings' with Supabase realtime -->
+        </div>
+        <div class="step-card fade-up delay-2">
+          <div class="step-num">03</div>
+          <div class="step-icon">🤝</div>
+          <h3>Platform Connects</h3>
+          <p>AgriBridge facilitates introductions with built-in chat and negotiation tools — no middlemen involved.</p>
+          <!-- SUPABASE: chat messages stored in 'messages' table via Supabase Realtime -->
+        </div>
+        <div class="step-card fade-up delay-3">
+          <div class="step-num">04</div>
+          <div class="step-icon">📑</div>
+          <h3>Deal Finalized</h3>
+          <p>Both parties agree on terms directly. AgriBridge records the deal for transparency and trust.</p>
+          <!-- SUPABASE: deals stored in 'transactions' table -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FEATURES ===================== -->
+  <section class="section features-section" id="features">
+    <div class="container">
+      <div class="section-label fade-up">Features</div>
+      <h2 class="section-title fade-up">Everything you need in one platform</h2>
+      <p class="section-sub fade-up">Powerful tools designed for both farmers and exporters — simple enough for first-time users.</p>
+      <div class="features-grid">
+        <div class="feature-card fade-up">
+          <div class="feature-icon">👨‍🌾</div>
+          <h3>Farmer Profiles</h3>
+          <p>Verified farmer profiles with crop history, ratings, certifications, and location details.</p>
+          <!-- SUPABASE: profiles stored in 'farmer_profiles' table -->
+        </div>
+        <div class="feature-card fade-up delay-1">
+          <div class="feature-icon">🏢</div>
+          <h3>Exporter Profiles</h3>
+          <p>Business-verified exporter accounts with sourcing history, regions served, and reviews.</p>
+          <!-- SUPABASE: profiles stored in 'exporter_profiles' table -->
+        </div>
+        <div class="feature-card fade-up delay-2">
+          <div class="feature-icon">🌾</div>
+          <h3>Crop Listings</h3>
+          <p>Real-time, searchable crop marketplace with rich filters — variety, grade, harvest date, and more.</p>
+          <!-- SUPABASE: 'crop_listings' table with full-text search via pg_trgm -->
+        </div>
+        <div class="feature-card fade-up delay-1">
+          <div class="feature-icon">💬</div>
+          <h3>Real-Time Chat</h3>
+          <p>Built-in secure messaging so farmers and exporters can negotiate without leaving the platform.</p>
+          <!-- SUPABASE: Supabase Realtime channels for chat rooms per deal -->
+        </div>
+        <div class="feature-card fade-up delay-2">
+          <div class="feature-icon">📊</div>
+          <h3>Price Comparison</h3>
+          <p>Live market price benchmarks so farmers know their worth and exporters can benchmark bids.</p>
+        </div>
+        <div class="feature-card fade-up delay-3">
+          <div class="feature-icon">✅</div>
+          <h3>Quality Verification</h3>
+          <p>Photo uploads, lab reports, and third-party inspection integration to verify produce quality.</p>
+          <!-- SUPABASE: quality docs stored in Supabase Storage -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WHY US ===================== -->
+  <section class="section why-section" id="why-us">
+    <div class="container">
+      <div class="section-label fade-up">Why AgriBridge</div>
+      <h2 class="section-title fade-up">Real results for real people</h2>
+      <div class="stats-grid">
+        <div class="stat-card fade-up">
+          <div class="stat-number" data-count="38">0</div>
+          <div class="stat-unit">%</div>
+          <div class="stat-label">Average increase in farmer income</div>
+          <div class="stat-desc">By removing middlemen and connecting to premium export markets</div>
+        </div>
+        <div class="stat-card fade-up delay-1">
+          <div class="stat-number" data-count="72">0</div>
+          <div class="stat-unit">hrs</div>
+          <div class="stat-label">Average time to first exporter match</div>
+          <div class="stat-desc">Fast connections powered by smart search and verified profiles</div>
+        </div>
+        <div class="stat-card fade-up delay-2">
+          <div class="stat-number" data-count="100">0</div>
+          <div class="stat-unit">%</div>
+          <div class="stat-label">Transparent pricing &amp; deal records</div>
+          <div class="stat-desc">Every negotiation and transaction is logged and visible to both parties</div>
+        </div>
+        <div class="stat-card fade-up delay-3">
+          <div class="stat-number" data-count="0">0</div>
+          <div class="stat-unit"></div>
+          <div class="stat-label">Middlemen involved</div>
+          <div class="stat-desc">Direct farmer-to-exporter connections, always</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TESTIMONIALS ===================== -->
+  <section class="section testimonials-section" id="testimonials">
+    <div class="container">
+      <div class="section-label fade-up">Stories</div>
+      <h2 class="section-title fade-up">Voices from the field</h2>
+      <div class="testi-grid">
+        <div class="testi-card fade-up">
+          <div class="testi-quote">"</div>
+          <p class="testi-text">Before AgriBridge, I sold my basmati to a local agent for ₹28/kg. Last harvest I sold directly to a Dubai exporter for ₹41/kg. This platform changed my family's life.</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:#d4edda;">👨‍🌾</div>
+            <div>
+              <strong>Harpreet Singh</strong>
+              <span>Rice Farmer · Amritsar, Punjab</span>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card fade-up delay-1">
+          <div class="testi-quote">"</div>
+          <p class="testi-text">Finding quality alphonso mangoes used to take us 3 weeks of phone calls and broker fees. On AgriBridge we sourced 40 tonnes from a verified farmer in 4 days.</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:#cce5ff;">🏢</div>
+            <div>
+              <strong>Fatima Al-Rashidi</strong>
+              <span>Procurement Head · FreshGulf, UAE</span>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card fade-up delay-2">
+          <div class="testi-quote">"</div>
+          <p class="testi-text">The quality verification feature gave us confidence to try a new supplier. The lab reports were right there on the listing. We've now built a long-term relationship with that farmer.</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:#fff3cd;">🌍</div>
+            <div>
+              <strong>Marco Ferreira</strong>
+              <span>Import Director · EuroFresh, Portugal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CTA ===================== -->
+  <section class="section cta-section" id="cta">
+    <div class="container">
+      <div class="cta-card fade-up">
+        <div class="cta-blob"></div>
+        <div class="cta-content">
+          <div class="section-label light">Join Today</div>
+          <h2>Ready to bridge the gap?</h2>
+          <p>Whether you're a farmer seeking better prices or an exporter seeking reliable quality — AgriBridge is built for you.</p>
+          <div class="cta-btns">
+            <!-- SUPABASE: triggers Supabase Auth signUp with role selection (farmer / exporter) -->
+            <a href="#" class="btn btn-white btn-lg" onclick="openAuthModal('signup', 'farmer')">I'm a Farmer</a>
+            <a href="#" class="btn btn-outline-white btn-lg" onclick="openAuthModal('signup', 'exporter')">I'm an Exporter</a>
+          </div>
+          <p class="cta-fine">Free to join · No commission on first 5 deals · Cancel anytime</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer" id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">🌿 AgriBridge</div>
+          <p>Connecting farmers directly with global exporters for a fairer, more transparent agricultural trade.</p>
+          <div class="social-links">
+            <a href="#" aria-label="Twitter" class="social-icon">𝕏</a>
+            <a href="#" aria-label="LinkedIn" class="social-icon">in</a>
+            <a href="#" aria-label="Instagram" class="social-icon">◎</a>
+            <a href="#" aria-label="YouTube" class="social-icon">▶</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#solution">How It Works</a></li>
+            <li><a href="#why-us">Pricing</a></li>
+            <li><a href="#">Dashboard</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li>📧 hello@agribridge.io</li>
+            <li>📞 +91 98765 43210</li>
+            <li>📍 Bengaluru, India</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 AgriBridge. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Cookie Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  </div> <!-- /landing-view -->
+
+  <!-- ===================== DASHBOARD VIEW ===================== -->
+  <div id="dashboard-view" style="display: none;">
+    <nav class="navbar dashboard-nav">
+      <div class="nav-container">
+        <a class="nav-logo" href="#" onclick="showLanding()">
+          <span class="logo-leaf">🌿</span> AgriBridge Dashboard
+        </a>
+        <div class="nav-actions">
+          <span id="userRoleBadge" class="card-tag">Profile</span>
+          <button class="btn btn-outline" onclick="logout()">Log Out</button>
+        </div>
+      </div>
+    </nav>
+    <div class="dashboard-content container">
+      <!-- Farmer UI -->
+      <div id="farmer-dashboard" style="display: none;">
+        <div class="dash-header">
+          <h2>Farmer Portal</h2>
+          <p>Add and manage your crop listings</p>
+        </div>
+        <div class="dash-card">
+          <h3>Add New Listing</h3>
+          <form id="addCropForm" onsubmit="handleAddCrop(event)">
+            <div class="form-group">
+              <label>Crop Type</label>
+              <input type="text" id="cropType" placeholder="e.g. Basmati Rice" required />
+            </div>
+            <div class="form-group">
+              <label>Quantity (Tonnes)</label>
+              <input type="number" id="cropQuantity" placeholder="e.g. 50" required />
+            </div>
+            <div class="form-group">
+              <label>Price per unit (USD)</label>
+              <input type="number" id="cropPrice" placeholder="e.g. 120" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Publish Listing</button>
+          </form>
+        </div>
+        <div class="dash-card mt-2">
+          <h3>Your Active Listings</h3>
+          <div id="farmerListings" class="listings-grid">
+            <p>Loading...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exporter UI -->
+      <div id="exporter-dashboard" style="display: none;">
+        <div class="dash-header">
+          <h2>Exporter Portal</h2>
+          <p>Browse live crops directly from verified farmers</p>
+        </div>
+        <div class="dash-card">
+          <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="Search crops..." oninput="filterCrops()" />
+            <button class="btn btn-outline" onclick="loadAllCrops()">Refresh</button>
+          </div>
+          <div id="exporterListings" class="listings-grid mt-2">
+            <p>Loading marketplace...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ROLE PICKER MODAL ===================== -->
+  <div class="modal-overlay" id="rolePickerModal">
+    <div class="modal-content role-picker-modal">
+      <button class="modal-close" id="rolePickerClose" onclick="closeRolePickerModal()">✕</button>
+      <div class="role-picker-header">
+        <div class="role-picker-icon">🌿</div>
+        <h2 id="rolePickerTitle">Join AgriBridge</h2>
+        <p id="rolePickerDesc">Select your role to get started. You can always update your profile later.</p>
+      </div>
+      <div class="role-cards-grid">
+        <button class="role-card" id="roleFarmerBtn" onclick="selectRole('farmer')">
+          <div class="role-card-emoji">👨‍🌾</div>
+          <div class="role-card-body">
+            <strong>I'm a Farmer</strong>
+            <span>List crops, get fair prices & connect with global buyers</span>
+          </div>
+          <div class="role-card-check" id="farmerCheck">✓</div>
+        </button>
+        <button class="role-card" id="roleExporterBtn" onclick="selectRole('exporter')">
+          <div class="role-card-emoji">🏢</div>
+          <div class="role-card-body">
+            <strong>I'm an Exporter</strong>
+            <span>Source verified produce directly from farmers worldwide</span>
+          </div>
+          <div class="role-card-check" id="exporterCheck">✓</div>
+        </button>
+      </div>
+      <button class="btn btn-primary btn-lg" id="rolePickerContinueBtn" onclick="continueWithRole()" disabled style="width:100%; margin-top:1.5rem;">
+        Continue →
+      </button>
+      <p class="role-picker-fine">Free to join · No commission on first 5 deals</p>
+    </div>
+  </div>
+
+  <!-- ===================== AUTH MODAL ===================== -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeAuthModal()">✕</button>
+      <h2 id="authModalTitle">Sign Up</h2>
+      <p id="authModalDesc">Join as a <span id="authRoleSpan">Farmer</span></p>
+      
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div id="authErrorMsg" class="auth-error"></div>
+        <div class="form-group">
+          <input type="email" id="authEmail" placeholder="Email Address" required />
+        </div>
+        <div class="form-group">
+          <input type="password" id="authPassword" placeholder="Password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="authSubmitBtn">Continue</button>
+      </form>
+      
+      <p class="auth-toggle">
+        <span id="authToggleText">Already have an account?</span> 
+        <a href="#" id="authToggleLink" onclick="toggleAuthMode()">Log In</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

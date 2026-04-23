@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriBridge - Order Details</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap"
+    rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['DM Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              600: '#2563eb', // Exporter Primary Blue
+              800: '#1e40af',
+              900: '#0f172a', // Navy/Charcoal Sidebar
+            },
+          },
+          borderRadius: {
+            'card': '20px',
+          },
+          boxShadow: {
+            'premium': '0 4px 24px rgba(0,0,0,.07), 0 1px 4px rgba(0,0,0,.04)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- PDF Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body class="bg-brand-50 text-slate-700 font-sans antialiased flex h-screen overflow-hidden">
+
+  <!-- Sidebar Navigation -->
+  <aside class="w-64 bg-brand-900 flex flex-col justify-between hidden md:flex flex-shrink-0 shadow-xl">
+    <div>
+      <div class="h-20 flex items-center px-6 border-b border-white/5">
+        <span class="text-2xl font-serif font-bold text-white tracking-tight">🌿 AgriBridge</span>
+      </div>
+      <nav class="p-4 space-y-2">
+        <a href="exporter_dashboard.html"
+          class="flex items-center px-4 py-3 text-sm font-medium rounded-xl text-white/70 hover:bg-white/5 hover:text-white transition-all duration-200">
+          <svg class="mr-3 h-5 w-5 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Back to Dashboard
+        </a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col overflow-y-auto">
+
+    <!-- Top Header -->
+    <header
+      class="bg-white border-b border-brand-100 w-full px-10 py-6 flex items-center justify-between sticky top-0 z-10">
+      <div>
+        <h1 class="text-3xl font-serif font-bold text-brand-900 tracking-tight">Order Details</h1>
+      </div>
+      <div class="flex items-center gap-6">
+        <div class="flex flex-col items-end">
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-2">Buying Entity</span>
+          <span class="text-sm font-bold text-brand-900">Indo-Global Agri Traders</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main View -->
+    <div class="max-w-7xl w-full mx-auto px-10 py-10 space-y-10">
+
+      <!-- Order Header -->
+      <section class="bg-white rounded-card shadow-premium border border-slate-100 p-8">
+        <div
+          class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-6 pb-6 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-3 mb-2">
+              <span
+                class="text-[10px] font-bold text-emerald-600 uppercase tracking-widest px-2 py-0.5 bg-emerald-100 rounded-full"
+                id="headerStatus">Confirmed</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest"
+                id="orderDate">Loading...</span>
+            </div>
+            <h2 id="cropName" class="text-4xl font-serif font-bold text-brand-900 tracking-tight">Loading Crop...</h2>
+          </div>
+          <div class="text-right hidden md:block">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Procurement Cost</p>
+            <p class="text-4xl font-serif font-bold text-brand-600" id="totalCost">₹0</p>
+          </div>
+        </div>
+
+        <!-- Quick Info Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Batch ID</p>
+            <p class="text-sm font-bold text-brand-900 font-mono" id="headerBatchId">...</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Farmer ID</p>
+            <p class="text-sm font-bold text-brand-900 font-mono truncate" id="headerFarmerId">...</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Quantity</p>
+            <p class="text-sm font-bold text-brand-900" id="headerQuantity">... Tons</p>
+          </div>
+          <div class="md:hidden">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Cost</p>
+            <p class="text-sm font-bold text-brand-600" id="headerTotalCostMob">₹0</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Split Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+        <!-- Left: Logistics Tracking -->
+        <section class="bg-white rounded-card shadow-premium border border-slate-100 p-8">
+          <h3 class="text-xl font-serif font-bold text-brand-900 mb-6 flex items-center gap-2">
+            <span>🚚</span> Logistics & Tracking
+          </h3>
+
+          <div
+            class="space-y-8 relative before:absolute before:inset-0 before:ml-4 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-emerald-400 before:via-brand-200 before:to-slate-200">
+
+            <!-- Step 1: Harvest Completed (Completed) -->
+            <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+              <div
+                class="flex items-center justify-center w-8 h-8 rounded-full border-4 border-white bg-emerald-500 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <div
+                class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-emerald-100 bg-emerald-50 shadow-sm">
+                <div class="flex items-center justify-between mb-1">
+                  <h4 class="font-bold text-emerald-900 text-sm">Harvest Completed</h4>
+                  <time class="text-[10px] font-bold text-emerald-600">2 Days Ago</time>
+                </div>
+                <p class="text-xs text-emerald-700/70">Crop successfully harvested and cleaned at the farm.</p>
+              </div>
+            </div>
+
+            <!-- Step 2: Quality Check Passed (Completed) -->
+            <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+              <div
+                class="flex items-center justify-center w-8 h-8 rounded-full border-4 border-white bg-emerald-500 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <div
+                class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-emerald-100 bg-emerald-50 shadow-sm">
+                <div class="flex items-center justify-between mb-1">
+                  <h4 class="font-bold text-emerald-900 text-sm">Quality Check Passed</h4>
+                  <time class="text-[10px] font-bold text-emerald-600">Yesterday</time>
+                </div>
+                <p class="text-xs text-emerald-700/70">AgriBridge agent verified Grade A quality standards.</p>
+              </div>
+            </div>
+
+            <!-- Step 3: Packed (Active) -->
+            <div
+              class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+              <div
+                class="flex items-center justify-center w-8 h-8 rounded-full border-4 border-white bg-brand-600 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 relative">
+                <span class="absolute inset-0 rounded-full animate-ping bg-brand-400 opacity-20"></span>
+                <div class="w-2.5 h-2.5 bg-white rounded-full"></div>
+              </div>
+              <div
+                class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-brand-200 bg-brand-50 shadow-md transform scale-[1.02] transition-transform">
+                <div class="flex items-center justify-between mb-1">
+                  <h4 class="font-bold text-brand-900 text-sm">Packed</h4>
+                  <time class="text-[10px] font-bold text-brand-600" id="packedTime">Today</time>
+                </div>
+                <p class="text-xs text-slate-600">Batch is securely packed and waiting for carrier pickup.</p>
+              </div>
+            </div>
+
+            <!-- Step 4: Shipped (Pending) -->
+            <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+              <div
+                class="flex items-center justify-center w-8 h-8 rounded-full border-4 border-white bg-slate-200 text-slate-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                <div class="w-2 h-2 bg-slate-400 rounded-full"></div>
+              </div>
+              <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-slate-100 bg-white">
+                <div class="flex items-center justify-between mb-1">
+                  <h4 class="font-bold text-slate-400 text-sm">Shipped</h4>
+                  <time class="text-[10px] font-bold text-slate-300">Pending</time>
+                </div>
+                <p class="text-xs text-slate-400">Handed over to logistics partner.</p>
+              </div>
+            </div>
+
+            <!-- Step 5: Out for Delivery (Pending) -->
+            <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+              <div
+                class="flex items-center justify-center w-8 h-8 rounded-full border-4 border-white bg-slate-200 text-slate-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                <div class="w-2 h-2 bg-slate-400 rounded-full"></div>
+              </div>
+              <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-slate-100 bg-white">
+                <div class="flex items-center justify-between mb-1">
+                  <h4 class="font-bold text-slate-400 text-sm">Out for Delivery</h4>
+                  <time class="text-[10px] font-bold text-slate-300">Pending</time>
+                </div>
+                <p class="text-xs text-slate-400">Reaching your designated warehouse.</p>
+              </div>
+            </div>
+
+            <!-- Step 6: Delivered (Pending) -->
+            <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group">
+              <div
+                class="flex items-center justify-center w-8 h-8 rounded-full border-4 border-white bg-slate-200 text-slate-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                <div class="w-2 h-2 bg-slate-400 rounded-full"></div>
+              </div>
+              <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-slate-100 bg-white">
+                <div class="flex items-center justify-between mb-1">
+                  <h4 class="font-bold text-slate-400 text-sm">Delivered</h4>
+                  <time class="text-[10px] font-bold text-slate-300">Pending</time>
+                </div>
+                <p class="text-xs text-slate-400">Final handover completed.</p>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-slate-100">
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Logistics Details</h4>
+
+            <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Destination Country</p>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm">🇮🇳</span>
+                  <p class="text-sm font-bold text-brand-900">India (Primary Hub)</p>
+                </div>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Shipping Method</p>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm text-brand-600">🚛</span>
+                  <p class="text-sm font-bold text-brand-900">Heavy Freight (Road)</p>
+                </div>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Expected Delivery</p>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm text-emerald-600">📅</span>
+                  <p class="text-sm font-bold text-brand-900" id="deliveryDate">Est. 5-7 Days</p>
+                </div>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Shipment Status</p>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+                  <p class="text-sm font-bold text-brand-900">Packed & Waiting</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 flex items-start gap-3 px-1 pt-2">
+              <div
+                class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-sm border border-slate-200">
+                📍</div>
+              <div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Origin Facility</p>
+                <p class="text-sm font-bold text-brand-900 font-mono" id="farmerIdDisplay">Farmer ID: ...</p>
+                <p class="text-xs text-slate-500 mt-0.5">Verified AgriBridge Procurement Node</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Digital Invoice -->
+        <section class="bg-white rounded-card shadow-premium border border-slate-100 p-8 flex flex-col">
+          <h3 class="text-xl font-serif font-bold text-brand-900 mb-6 flex items-center gap-2">
+            <span>📄</span> Digital Invoice
+          </h3>
+
+          <div class="flex-1">
+            <div class="bg-slate-50 rounded-xl p-6 border border-slate-100 space-y-4">
+              <div class="flex justify-between items-center pb-4 border-b border-slate-200">
+                <span class="text-xs font-bold text-slate-500 uppercase">Item Description</span>
+                <span class="text-xs font-bold text-slate-500 uppercase">Amount</span>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <div>
+                  <p class="text-sm font-bold text-brand-900" id="invCrop">Loading...</p>
+                  <p class="text-xs text-slate-500 mt-1" id="invQty">... Tons @ ₹.../kg</p>
+                </div>
+                <p class="text-sm font-bold text-brand-900" id="invSubtotal">₹0</p>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <div>
+                  <p class="text-sm font-bold text-brand-900">AgriBridge Quality Vetting</p>
+                  <p class="text-xs text-slate-500 mt-1">Standard 1.5% processing fee</p>
+                </div>
+                <p class="text-sm font-bold text-brand-900" id="invFee">₹0</p>
+              </div>
+
+              <div class="flex justify-between items-center">
+                <div>
+                  <p class="text-sm font-bold text-brand-900">Logistics Escrow</p>
+                  <p class="text-xs text-slate-500 mt-1">Estimated transit costs</p>
+                </div>
+                <p class="text-sm font-bold text-brand-900" id="invLogistics">₹0</p>
+              </div>
+            </div>
+
+            <div class="mt-6 bg-brand-900 rounded-xl text-white shadow-lg overflow-hidden border border-brand-800">
+              <div class="p-6 flex justify-between items-end">
+                <div>
+                  <p class="text-[10px] font-bold text-white/70 uppercase tracking-widest mb-1">Total Payable</p>
+                  <p class="text-3xl font-serif font-bold" id="invTotal">₹0</p>
+                </div>
+                <div class="text-right">
+                  <span
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-widest border border-amber-500/30">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                    Escrow Pending
+                  </span>
+                </div>
+              </div>
+
+              <!-- Payment Visual Indicator -->
+              <div class="bg-slate-900/50 px-6 py-4 border-t border-white/10">
+                <div class="flex items-center justify-between text-[9px] font-bold uppercase tracking-widest mb-2.5">
+                  <span class="text-emerald-400">Invoice Raised</span>
+                  <span class="text-amber-400 translate-x-3">Escrow Transfer</span>
+                  <span class="text-white/30">Paid to Farmer</span>
+                </div>
+                <div class="relative h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <div
+                    class="absolute top-0 left-0 h-full w-1/2 bg-gradient-to-r from-emerald-500 to-amber-400 rounded-full">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-slate-100">
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Official Documents</h4>
+
+            <div class="space-y-3">
+              <button
+                onclick="window.open('invoice-preview.html?batchId=' + new URLSearchParams(window.location.search).get('batchId'), '_blank')"
+                class="w-full flex items-center justify-between px-4 py-3 bg-white border border-slate-200 hover:border-brand-600 hover:shadow-md rounded-xl text-brand-900 font-bold transition-all group active:scale-[0.98]">
+                <div class="flex items-center gap-3">
+                  <span
+                    class="text-brand-600 bg-brand-50 p-2 rounded-lg group-hover:bg-brand-600 group-hover:text-white transition-colors">📄</span>
+                  <span>View Digital Invoice</span>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-brand-600 transition-colors" fill="none"
+                  viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+
+              <button
+                class="w-full flex items-center justify-between px-4 py-3 bg-white border border-slate-200 hover:border-emerald-600 hover:shadow-md rounded-xl text-brand-900 font-bold transition-all group active:scale-[0.98]">
+                <div class="flex items-center gap-3">
+                  <span
+                    class="text-emerald-600 bg-emerald-50 p-2 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition-colors">📜</span>
+                  <span>Quality Certificate (Grade A)</span>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-emerald-600 transition-colors" fill="none"
+                  viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+              </button>
+
+              <button onclick="downloadInvoicePDF()"
+                class="w-full flex items-center justify-between px-4 py-3 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl text-brand-900 font-bold transition-all active:scale-[0.98]">
+                <div class="flex items-center gap-3">
+                  <span class="text-slate-500 bg-white p-2 rounded-lg border border-slate-200">📥</span>
+                  <span>Download Invoice (PDF)</span>
+                </div>
+                <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+              </button>
+            </div>
+
+            <button
+              class="w-full mt-6 bg-brand-600 hover:bg-brand-800 text-white py-4 rounded-xl font-bold transition-all shadow-lg shadow-brand-600/30 active:scale-95">
+              Initiate Bank Transfer
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="supabase-init.js"></script>
+  <script src="exporter_dashboard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // We rely on exporter_dashboard.js to initialize supabaseClient
+      // Give it a tiny delay to ensure supabaseClient is ready
+      setTimeout(async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const batchId = urlParams.get('batchId');
+
+        if (!batchId) {
+          alert('No Batch ID provided!');
+          return window.location.href = 'exporter_dashboard.html';
+        }
+
+        try {
+          const { data: item, error } = await supabaseClient
+            .from('crop_listings')
+            .select('*')
+            .eq('id', batchId)
+            .single();
+
+          if (error) throw error;
+          if (!item) throw new Error("Batch not found");
+
+          const qtyTons = parseFloat(item.quantity);
+          const qtyKg = qtyTons * 1000;
+
+          // Use price from DB if available, else fallback
+          const PRICE_REF = {
+            'chilli': { mandi: 180, export: 520 },
+            'turmeric': { mandi: 210, export: 850 },
+            'mangoes': { mandi: 800, export: 2500 },
+            'mango': { mandi: 800, export: 2500 },
+            'pepper': { mandi: 300, export: 900 },
+            'pomegranate': { mandi: 100, export: 300 },
+            'coffee': { mandi: 350, export: 1100 },
+            'rice': { mandi: 80, export: 280 },
+            'wheat': { mandi: 50, export: 150 },
+            'sunflower': { mandi: 45, export: 120 }
+          };
+
+          const cropLower = item.crop_type.toLowerCase();
+          const key = Object.keys(PRICE_REF).find(k => cropLower.includes(k));
+          let pricePerKg = item.price_per_unit;
+          if (!pricePerKg || pricePerKg === 0) {
+            pricePerKg = key ? PRICE_REF[key].export : 100;
+          }
+
+          const subtotal = qtyKg * pricePerKg;
+          const fee = subtotal * 0.015;
+          const logistics = qtyTons * 1500; // Mock logistics: 1500 per ton
+          const total = subtotal + fee + logistics;
+
+          const formatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+
+          document.getElementById('cropName').textContent = item.crop_type;
+
+          const formattedBatchId = `REF-${item.id.split('-')[0].toUpperCase()}`;
+          const formattedFarmerId = `${item.farmer_id.substring(0, 12)}...`;
+
+          // Populate old IDs for layout
+          if (document.getElementById('batchIdDisplay')) document.getElementById('batchIdDisplay').textContent = `Batch ID: ${formattedBatchId}`;
+          if (document.getElementById('farmerIdDisplay')) document.getElementById('farmerIdDisplay').textContent = `Farmer ID: ${formattedFarmerId}`;
+
+          // Populate new header IDs
+          document.getElementById('headerBatchId').textContent = formattedBatchId;
+          document.getElementById('headerFarmerId').textContent = formattedFarmerId;
+          document.getElementById('headerQuantity').textContent = `${qtyTons} Tons`;
+          document.getElementById('headerStatus').textContent = item.status;
+          document.getElementById('headerTotalCostMob').textContent = formatter.format(total);
+
+          const d = new Date(item.created_at);
+          document.getElementById('orderDate').textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+          document.getElementById('invCrop').textContent = item.crop_type;
+          document.getElementById('invQty').textContent = `${qtyTons} Tons @ ₹${pricePerKg}/kg`;
+
+          document.getElementById('invSubtotal').textContent = formatter.format(subtotal);
+          document.getElementById('invFee').textContent = formatter.format(fee);
+          document.getElementById('invLogistics').textContent = formatter.format(logistics);
+
+          document.getElementById('totalCost').textContent = formatter.format(total);
+          document.getElementById('invTotal').textContent = formatter.format(total);
+
+          document.getElementById('invTotal').textContent = formatter.format(total);
+
+        } catch (err) {
+          console.error("Error loading order details:", err);
+          alert("Error loading order details: " + err.message);
+        }
+      }, 300);
+    });
+
+    async function downloadInvoicePDF() {
+      const btn = event.currentTarget;
+      const originalContent = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<div class="flex items-center gap-3"><span class="animate-spin text-brand-600">⌛</span><span>Generating PDF...</span></div>';
+
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const batchId = urlParams.get('batchId');
+        
+        // Fetch fresh data for the invoice
+        const { data: item, error } = await supabaseClient
+          .from('crop_listings')
+          .select('*')
+          .eq('id', batchId)
+          .single();
+
+        if (error) throw error;
+
+        // Create a hidden container for the PDF content
+        const element = document.createElement('div');
+        element.style.padding = '40px';
+        element.style.width = '750px'; // Reduced width to prevent clipping
+        element.style.backgroundColor = 'white';
+        element.style.color = '#0f172a';
+        element.style.fontFamily = 'sans-serif';
+
+        const qtyTons = parseFloat(item.quantity);
+        const subtotalStr = document.getElementById('invSubtotal').textContent;
+        const feeStr = document.getElementById('invFee').textContent;
+        const logisticsStr = document.getElementById('invLogistics').textContent;
+        const totalStr = document.getElementById('invTotal').textContent;
+        const dateStr = document.getElementById('orderDate').textContent;
+        const batchIdStr = document.getElementById('headerBatchId').textContent;
+
+        element.innerHTML = `
+          <div style="border-bottom: 2px solid #0f172a; padding-bottom: 20px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div style="flex: 1;">
+              <h1 style="font-size: 32px; margin: 0; color: #0f172a;">AgriBridge</h1>
+              <p style="font-size: 10px; font-weight: bold; color: #64748b; text-transform: uppercase; letter-spacing: 2px; margin: 5px 0 0 0;">Official Tax Invoice</p>
+            </div>
+            <div style="text-align: right; min-width: 200px;">
+              <h2 style="font-size: 24px; margin: 0; color: #2563eb;">${totalStr}</h2>
+              <p style="font-size: 10px; font-weight: bold; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin: 0;">Total Amount Due</p>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; gap: 40px; margin-bottom: 40px;">
+            <div style="flex: 1;">
+              <p style="font-size: 10px; font-weight: bold; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">Billed To</p>
+              <p style="font-size: 16px; font-weight: bold; margin: 0;">Indo-Global Agri Traders</p>
+              <p style="font-size: 12px; color: #64748b; margin: 2px 0 0 0;">AgriBridge Enterprise Buyer Node</p>
+            </div>
+            <div style="text-align: right; flex: 1;">
+              <p style="font-size: 12px; margin: 2px 0;"><strong>Invoice Date:</strong> ${dateStr}</p>
+              <p style="font-size: 12px; margin: 2px 0;"><strong>Batch ID:</strong> ${batchIdStr}</p>
+              <p style="font-size: 12px; margin: 2px 0;"><strong>Farmer ID:</strong> ${item.farmer_id.substring(0, 15)}...</p>
+            </div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 40px;">
+            <thead>
+              <tr style="border-bottom: 2px solid #e2e8f0;">
+                <th style="text-align: left; padding: 10px 0; font-size: 10px; font-weight: bold; color: #94a3b8; text-transform: uppercase;">Description</th>
+                <th style="text-align: right; padding: 10px 0; font-size: 10px; font-weight: bold; color: #94a3b8; text-transform: uppercase; width: 100px;">Quantity</th>
+                <th style="text-align: right; padding: 10px 0; font-size: 10px; font-weight: bold; color: #94a3b8; text-transform: uppercase; width: 150px;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 15px 0; font-size: 14px; font-weight: bold;">${item.crop_type}</td>
+                <td style="padding: 15px 0; text-align: right; font-size: 14px;">${qtyTons} Tons</td>
+                <td style="padding: 15px 0; text-align: right; font-size: 14px; font-weight: bold;">${subtotalStr}</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 15px 0; font-size: 14px;">AgriBridge Quality Vetting Fee (1.5%)</td>
+                <td style="padding: 15px 0; text-align: right; font-size: 14px;">-</td>
+                <td style="padding: 15px 0; text-align: right; font-size: 14px; font-weight: bold;">${feeStr}</td>
+              </tr>
+              <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 15px 0; font-size: 14px;">Logistics Escrow (Estimated)</td>
+                <td style="padding: 15px 0; text-align: right; font-size: 14px;">-</td>
+                <td style="padding: 15px 0; text-align: right; font-size: 14px; font-weight: bold;">${logisticsStr}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="display: flex; justify-content: flex-end;">
+            <div style="width: 300px; border-top: 2px solid #0f172a; padding-top: 15px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 14px; font-weight: bold; color: #64748b; text-transform: uppercase;">Total Amount Due</span>
+                <span style="font-size: 20px; font-weight: bold; color: #2563eb;">${totalStr}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 60px; border-top: 1px solid #f1f5f9; padding-top: 20px; text-align: center; font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px;">
+            <p>Thank you for doing business with AgriBridge.</p>
+            <p style="color: #cbd5e1; margin-top: 5px;">This is a system-generated document and does not require a physical signature.</p>
+          </div>
+        `;
+
+        const opt = {
+          margin:       0.5,
+          filename:     `AgriBridge_Invoice_${batchIdStr}.pdf`,
+          image:        { type: 'jpeg', quality: 0.98 },
+          html2canvas:  { scale: 2 },
+          jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+
+        await html2pdf().from(element).set(opt).save();
+
+      } catch (err) {
+        console.error("PDF Error:", err);
+        alert("Failed to generate PDF. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalContent;
+      }
+    }
+  </script>
+</body>
+
+</html>
